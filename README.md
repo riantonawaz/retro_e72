@@ -3,9 +3,11 @@
 A Nokia E72 that runs inside a Flutter app. The phone starts from its own, real firmware, with its menus, web browser, camera, memory card
 and the Symbian and Java apps you install (`.sis`, `.sisx`, `.jar`).
 
-| First start | The phone |
-|:---:|:---:|
-| <img src="images/setup.png" width="260" alt="The setup page: memory card folder, ROM package, look"> | <img src="images/home.png" width="260" alt="The E72's home screen in the app"> |
+| First start | The phone | Installing and playing |
+|:---:|:---:|:---:|
+| <img src="images/setup.png" width="250" alt="The setup page: memory card folder, ROM package, look"> | <img src="images/home.png" width="250" alt="The E72's home screen in the app"> | <a href="images/demo.mp4"><img src="images/demo.gif" width="250" alt="A game is installed from the memory card, then three games are opened"></a> |
+
+The last one is at twice the speed; [the video](images/demo.mp4) is at the real one, recorded on a Samsung Galaxy A51.
 
 **There is no Nokia firmware in this repository, and it is not provided.** You need a ROM package made from your own E72.
 

@@ -8,6 +8,7 @@ state.e72*
 sd.img*
 
 # Signing
+/retro_e72.jks
 *.jks
 *.keystore
 key.properties
