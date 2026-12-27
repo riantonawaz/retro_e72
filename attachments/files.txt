@@ -1,0 +1,3 @@
+# Files that go on the GitHub release with the APK: one path a line, from the top of this repository.
+# A file that is not there is left out with a warning. Lines with # are not read.
+attachments/feedback.zip
