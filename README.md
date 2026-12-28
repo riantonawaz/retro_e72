@@ -52,10 +52,10 @@ The first time the app opens, choose a folder for the memory card, choose the RO
 - The memory card is a folder on your device: what is added, changed or deleted on one side follows on the other.
   Best is a folder just for the phone: it keeps files of its own there (`Private`, `Images`, ...), and a file deleted on the phone is deleted in the folder too.
   The card holds 1 GB; what does not fit stays in the folder and is named in Settings.
-- The Internet, HTTPS included, through the WLAN "RetroJar" that the phone finds.
+- The Internet, HTTPS included, through the simulated SIM's 3.5G or the WLAN "RetroJar" that the phone finds. Both use this device's own connection.
 - The phone is saved by itself and goes on where it was when the app opens again.
 
-Not there: 3.5G data, real calls and messages (they are simulated, nothing leaves the app), Bluetooth connections (it switches on and off and
+Not there: real calls and messages (they are simulated, nothing leaves the app), Bluetooth connections (it switches on and off and
 searches, but finds nobody), a touch screen.
 
 ## Third party software

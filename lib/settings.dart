@@ -193,7 +193,7 @@ class _SettingsPageState extends State<SettingsPage> {
             const _Note('The virtual SIM answers like a real one (ICCID, IMSI, operator, number); contacts and messages '
                 'stored on it are kept. The phone restarts when the SIM changes; the first time it may ask whether to stay in offline mode: '
                 'answer No. The 3.5G network is simulated: the operator shows on the home screen, but calls and messages never leave the app; '
-                'the Internet works through the WLAN "RetroJar".'),
+                'the Internet works through it, and through the WLAN "RetroJar", over this device\'s own connection.'),
             if (canRunFast) ...[
               const _Section('Speed'),
               SpeedChoice(fast: c.fast, onChanged: (v) => setState(() => c.fast = v)),
