@@ -131,8 +131,16 @@ class _EmulatorPageState extends State<EmulatorPage> {
     final skin = await _loadSkin();
     _machine.start();
     if (!mounted) return;
+    await _checkFolder();
+    if (!mounted) return;
     setState(() => _skin = skin);
     _timer = Timer.periodic(const Duration(milliseconds: 8), (_) => _tick());
+  }
+
+  Future<void> _checkFolder() async {
+    if (!_machine.config.sdOn) return;
+    await _machine.checkFolder();
+    if (_machine.cardProblem != null && mounted) _say('The memory card\'s folder cannot be used. Choose it again in Settings.', seconds: 10);
   }
 
   Future<Skin> _loadSkin() async => _machine.config.skinOn && skinPictureThere ? await Skin.load() : Skin.plain();
@@ -173,7 +181,7 @@ class _EmulatorPageState extends State<EmulatorPage> {
         _status.value = !_machine.config.statsOn
             ? ''
             : '${fps.toStringAsFixed(1)} fps · ${(n / 1e9).toStringAsFixed(2)}G instructions · '
-                '${mips.toStringAsFixed(0)} M/s · phone time ${(n / 384e6).toStringAsFixed(0)} s';
+                '${mips.toStringAsFixed(0)} M/s · phone time ${(n / phoneRate(_machine.fastRunning)).toStringAsFixed(0)} s';
       }
       _fpsFrames = frames;
       _lastCount = n;
@@ -229,9 +237,9 @@ class _EmulatorPageState extends State<EmulatorPage> {
     return KeyEventResult.handled;
   }
 
-  void _say(String text) {
+  void _say(String text, {int seconds = 2}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text), duration: const Duration(seconds: 2)));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text), duration: Duration(seconds: seconds)));
   }
 
   Future<void> _menu(String what) async {
@@ -265,8 +273,11 @@ class _EmulatorPageState extends State<EmulatorPage> {
           final skin = await _loadSkin();
           if (mounted) setState(() => _skin = skin);
         }
-        if (changed.contains('sim')) {
-          if (await _confirm('Restart to change the SIM?', 'The SIM card is read only when the phone starts. Settings and drive C: are kept.')) {
+        if (changed.contains('sim') || changed.contains('speed')) {
+          if (await _confirm(
+              changed.contains('sim') ? 'Restart to change the SIM?' : 'Restart to change the speed?',
+              '${changed.contains('sim') ? 'The SIM card is read' : 'The speed is set'} only when the phone starts. Settings and drive C: are kept; '
+              'the phone asks for the date and time again.')) {
             _image.value = null;
             _resetCounters();
             await _machine.restart(StartMode.keepFlash);
@@ -274,6 +285,7 @@ class _EmulatorPageState extends State<EmulatorPage> {
         } else if (changed.contains('sd')) {
           await _machine.reinsertCard();
           _say(_machine.config.sdOn ? 'Memory card reinserted' : 'Memory card removed');
+          await _checkFolder();
         }
       case 'card':
         await _machine.save();

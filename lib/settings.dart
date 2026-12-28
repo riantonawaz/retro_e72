@@ -3,7 +3,6 @@
 import 'dart:io';
 import 'dart:math';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -53,12 +52,14 @@ class _SettingsPageState extends State<SettingsPage> {
   late final _number = TextEditingController(text: c.simNumber);
   late final _name = TextEditingController(text: c.simName);
   late final String _sdBefore, _simBefore;
-  late final bool _skinBefore;
+  late final List<String> _left = widget.machine.cardLeftOut();
+  late final bool _skinBefore, _fastBefore;
 
   @override
   void initState() {
     super.initState();
     _skinBefore = c.skinOn;
+    _fastBefore = c.fast;
     _sdBefore = _sd();   // here, not where declared: a late initializer would run only when the page is left
     _simBefore = _sim();
   }
@@ -91,18 +92,22 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _pickFolder() async {
-    final d = await FilePicker.getDirectoryPath(dialogTitle: 'Folder for the memory card');
-    if (d != null) setState(() => c.sdFolder = d);
+    try {
+      final d = await Machine.pickFolder();
+      if (d != null && mounted) setState(() => c.sdFolder = d);
+    } on PlatformException catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message ?? e.code)));
+    }
   }
 
-  /// What changed: {'skin'} (drawn anew), {'sd'} (the card is put in again), {'sim'} (the machine starts again), or none.
+  /// What changed: {'skin'} (drawn anew), {'sd'} (the card is put in again), {'sim'} and {'speed'} (the machine starts again), or none.
   Set<String> _save() {
     c.simIccid = _iccid.text.trim();
     c.simImsi = _imsi.text.trim();
     c.simNumber = _number.text.trim();
     c.simName = _name.text.trim();
     widget.machine.saveConfig();
-    return {if (c.skinOn != _skinBefore) 'skin', if (_sd() != _sdBefore) 'sd', if (_sim() != _simBefore) 'sim'};
+    return {if (c.skinOn != _skinBefore) 'skin', if (_sd() != _sdBefore) 'sd', if (_sim() != _simBefore) 'sim', if (c.fast != _fastBefore) 'speed'};
   }
 
   @override
@@ -134,7 +139,7 @@ class _SettingsPageState extends State<SettingsPage> {
               subtitle: Text(
                 ios
                     ? 'Files app → On My iPhone → E72 App → Memory card\n${widget.machine.sdFolder}'
-                    : widget.machine.sdFolder,
+                    : folderLabel(widget.machine.sdFolder),
               ),
               isThreeLine: ios,
               trailing: ios ? null : TextButton(onPressed: _pickFolder, child: const Text('Choose')),
@@ -147,6 +152,14 @@ class _SettingsPageState extends State<SettingsPage> {
                   child: const Text('Use the app\'s folder'),
                 ),
               ),
+            if (c.sdOn && _sd() == _sdBefore && widget.machine.cardProblem != null)
+              _Note('The folder cannot be used: ${widget.machine.cardProblem} The phone goes on with the card as it last was. Choose the folder again.')
+            else if (c.sdOn && _sd() == _sdBefore && _left.isNotEmpty)
+              _Note('Not on the card: ${_left.take(5).join(', ')}${_left.length > 5 ? ' and ${_left.length - 5} more' : ''}. '
+                  'There is no room for them on the 1 GB card, or it cannot have their name. They stay in the folder.'),
+            if (c.sdFolder.isNotEmpty)
+              const _Note('The phone keeps files of its own in folders like Private, Images, Videos and Sounds. Folders with these names that are already '
+                  'there are used together with it. A file deleted on the phone is deleted in the folder too: a folder just for the phone is best.'),
             const _Note('Files added, changed or deleted in the folder reach the card after a few seconds: the phone sees the card taken out and '
                 'put in again, while it is not using it. What the phone writes on the card is copied to the folder each time the phone is saved. '
                 'A file changed on both sides is kept twice: the phone\'s copy has "(E72)" in its name.'),
@@ -181,6 +194,11 @@ class _SettingsPageState extends State<SettingsPage> {
                 'stored on it are kept. The phone restarts when the SIM changes; the first time it may ask whether to stay in offline mode: '
                 'answer No. The 3.5G network is simulated: the operator shows on the home screen, but calls and messages never leave the app; '
                 'the Internet works through the WLAN "RetroJar".'),
+            if (canRunFast) ...[
+              const _Section('Speed'),
+              SpeedChoice(fast: c.fast, onChanged: (v) => setState(() => c.fast = v)),
+              const _Note('Changing it restarts the phone.'),
+            ],
             _Section('Sound'),
             SwitchListTile(
               title: const Text('Play sound'),
@@ -193,6 +211,26 @@ class _SettingsPageState extends State<SettingsPage> {
       ),
     );
   }
+}
+
+/// How fast the phone's processor runs (the first-start page and the settings).
+class SpeedChoice extends StatelessWidget {
+  final bool fast;
+  final ValueChanged<bool>? onChanged;
+  const SpeedChoice({super.key, required this.fast, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) => RadioGroup<bool>(
+        groupValue: fast,
+        onChanged: (v) => onChanged?.call(v ?? false),
+        child: Column(children: [
+          for (final (v, title, text) in const [
+            (false, 'Like the E72', 'The speed of the real phone. Games run as they should.'),
+            (true, 'Fastest', 'Up to twice as fast on a strong device: apps open sooner. Some games may run too fast, and it uses more battery.'),
+          ])
+            RadioListTile<bool>(value: v, enabled: onChanged != null, contentPadding: EdgeInsets.zero, title: Text(title), subtitle: Text(text)),
+        ]),
+      );
 }
 
 class _Section extends StatelessWidget {

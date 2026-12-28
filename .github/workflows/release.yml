@@ -1,4 +1,5 @@
-# A tag v<version> (the version of pubspec.yaml) makes a release: the APK and the files of attachments/files.txt.
+# A tag v<version> (the version of pubspec.yaml) makes a release: the APK and the files of attachments/files.txt, with
+# the text of notes/<version>.md when there is one.
 #   git tag v0.1.0 && git push origin v0.1.0
 # Secrets of the repository: KEYSTORE_BASE64 (the key store, base64), KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD.
 name: Release
@@ -48,7 +49,9 @@ jobs:
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" release/* --title "Retro E72 $GITHUB_REF_NAME" --generate-notes
+        run: |
+          N="notes/${GITHUB_REF_NAME#v}.md"
+          gh release create "$GITHUB_REF_NAME" release/* --title "Retro E72 $GITHUB_REF_NAME" --generate-notes $([ -f "$N" ] && echo --notes-file "$N")
       - name: The key away
         if: always()
         run: rm -f android/key.properties "$RUNNER_TEMP/release.jks"

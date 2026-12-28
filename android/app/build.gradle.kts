@@ -27,7 +27,7 @@ android {
         applicationId = "uk.retrojar.e72_app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = 29                      // AAudio
+        minSdk = 24                      // Android 7.0: the oldest this Flutter runs on
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
         // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
@@ -50,6 +50,18 @@ android {
         release {
             // without a release key: the debug key, so that `flutter run --release` works
             signingConfig = signingConfigs.getByName(if (releaseKey.containsKey("storeFile")) "release" else "debug")
+        }
+    }
+}
+
+// A release says it runs only on what it was built for (flutter build --target-platform): a package's own library for
+// another processor would let the APK be installed where the app itself is missing.
+val abiOf = mapOf("android-arm" to "armeabi-v7a", "android-arm64" to "arm64-v8a", "android-x64" to "x86_64")
+val builtFor = (findProperty("target-platform") as String?)?.split(",")
+if (builtFor != null) {
+    androidComponents {
+        onVariants(selector().withBuildType("release")) { v ->
+            for ((platform, abi) in abiOf) if (platform !in builtFor) v.packaging.jniLibs.excludes.add("lib/$abi/**")
         }
     }
 }

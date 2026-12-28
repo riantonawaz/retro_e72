@@ -9,6 +9,7 @@ import android.hardware.Camera;
 import android.media.AudioFormat;
 import android.media.AudioRecord;
 import android.media.MediaRecorder;
+import android.os.Build;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.SystemClock;
@@ -141,7 +142,7 @@ public final class E72Camera {
         final Camera.Size size = camera.getParameters().getPreviewSize();
         final Camera mine = camera;
         final boolean[] first = {true};
-        surface = new SurfaceTexture(false);
+        surface = Build.VERSION.SDK_INT >= 26 ? new SurfaceTexture(false) : new SurfaceTexture(0);
         camera.setPreviewTexture(surface);
         camera.setErrorCallback((error, dev) -> {
             if (dev == camera) { close(); retryAfter = SystemClock.uptimeMillis() + 1500; }

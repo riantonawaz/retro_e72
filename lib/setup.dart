@@ -4,9 +4,11 @@
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'machine.dart';
+import 'settings.dart' show SpeedChoice;
 import 'skin.dart';
 
 class SetupPage extends StatefulWidget {
@@ -30,10 +32,17 @@ class _SetupPageState extends State<SetupPage> {
   bool get _romOk => m.romReady;
 
   Future<void> _pickFolder() async {
-    final d = await FilePicker.getDirectoryPath(dialogTitle: 'Folder for the memory card');
-    if (d == null) return;
+    final String? d;
+    try {
+      d = await Machine.pickFolder();
+    } on PlatformException catch (e) {
+      setState(() => _error = e.message);
+      return;
+    }
+    if (d == null || !mounted) return;
+    final picked = d;
     _keep(() {
-      m.config.sdFolder = d;
+      m.config.sdFolder = picked;
       m.config.sdChosen = true;
     });
   }
@@ -46,7 +55,7 @@ class _SetupPageState extends State<SetupPage> {
       _error = null;
     });
     try {
-      Directory(m.sdFolder).createSync(recursive: true);
+      m.makeFolder();
       m.saveConfig();
     } catch (e) {
       setState(() {
@@ -136,7 +145,7 @@ class _SetupPageState extends State<SetupPage> {
                         _ios
                             ? 'Files app → On My iPhone → E72 App → Memory card'
                             : m.config.sdChosen
-                                ? m.sdFolder
+                                ? folderLabel(m.sdFolder)
                                 : 'Not chosen yet. A 1 GB FAT32 SD card is made from this folder: its files are copied to the card, '
                                     'and what the phone writes on the card is copied back.',
                         style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: 0.7)),
@@ -190,8 +199,19 @@ class _SetupPageState extends State<SetupPage> {
                       ],
                     ],
                   ),
-                  if (skinPictureThere) _Step(
+                  if (canRunFast) _Step(
                     n: 3,
+                    done: true,
+                    title: 'Speed',
+                    children: [
+                      SpeedChoice(fast: m.config.fast, onChanged: _busy ? null : (v) => _keep(() => m.config.fast = v)),
+                      if (m.config.fast)
+                        Text('The phone then starts from the beginning the first time (one to two minutes) and asks for the date and time.',
+                            style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: 0.7))),
+                    ],
+                  ),
+                  if (skinPictureThere) _Step(
+                    n: canRunFast ? 4 : 3,
                     done: true,
                     title: 'Look',
                     children: [

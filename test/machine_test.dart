@@ -20,4 +20,19 @@ void main() {
     c.statsOn = false;
     expect(MachineConfig.fromJson(c.toJson()).statsOn, false);
   });
+
+  test('the speed is the only argument that changes', () {
+    const a = ['fw', '--dsp-answer', '--cpu', '10', '--camera'];
+    expect(withSpeed(a, true), ['fw', '--dsp-answer', '--cpu', '20', '--camera']);
+    expect(withSpeed(a, false), a);
+    expect(withSpeed(['fw'], true), ['fw', '--cpu', '20']);
+    expect(MachineConfig().fast, false);
+  });
+
+  test('a picked folder is named as people know it', () {
+    const base = 'content://com.android.externalstorage.documents/tree/';
+    expect(folderLabel('${base}primary%3AGames%2FE72'), 'Internal storage/Games/E72');
+    expect(folderLabel('${base}1A2B-3C4D%3AMusic'), 'SD card 1A2B-3C4D/Music');
+    expect(folderLabel('/data/x/Memory card'), '/data/x/Memory card');
+  });
 }
