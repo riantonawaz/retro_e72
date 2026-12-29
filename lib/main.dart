@@ -431,7 +431,7 @@ class _TopBar extends StatelessWidget {
           Container(
             width: 8,
             height: 8,
-            decoration: BoxDecoration(color: saving ? Colors.amber : _accent, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: Colors.transparent, shape: BoxShape.circle),
           ),
           const SizedBox(width: 10),
           Expanded(
