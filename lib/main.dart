@@ -510,7 +510,7 @@ class _Phone extends StatelessWidget {
         children: [
           if (skin.picture != null) Positioned.fill(child: Image.asset(skin.picture!, fit: BoxFit.fill)),
           Positioned.fromRect(
-            rect: s,
+            rect: Rect.fromLTRB(s.left, s.top - 2, s.right, s.bottom + 2),
             child: ColoredBox(
               color: Colors.black,
               child: problem != null
