@@ -22,10 +22,11 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await lookForSkinPicture();
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  runApp(const E72App());
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: [SystemUiOverlay.bottom]);
+SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(systemNavigationBarColor: _bg));runApp(const E72App());
 }
 
-const _bg = Color(0xff121316);
+const _bg = Color(0xff000000);
 const _panel = Color(0xff1d1f24);
 const _accent = Color(0xff7fd1b9);
 
@@ -460,7 +461,7 @@ class _TopBar extends StatelessWidget {
           ),
           PopupMenuButton<String>(
             tooltip: 'Phone',
-            icon: const Icon(Icons.more_vert),
+            icon: const Icon(Icons.more_vert, color: Colors.transparent),
             color: _panel,
             onSelected: onMenu,
             itemBuilder: (_) => [
