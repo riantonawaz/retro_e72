@@ -2,6 +2,7 @@
 // the two cannot differ; and a finger whose lifting was never told (two sources of touches at once, seen on a Samsung
 // M20) is let go by the next touch of the same finger, or when the system says that no finger is left.
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'skin.dart';
@@ -19,6 +20,7 @@ class Fingers extends ChangeNotifier {
     }
     _on[e.pointer] = (e.device, z);
     onDown(e.pointer, z.scan);
+    HapticFeedback.lightImpact(); // getar saat tombol tertekan
     notifyListeners();
   }
 
@@ -32,6 +34,7 @@ class Fingers extends ChangeNotifier {
     if (z != null) {
       _on[e.pointer] = (e.device, z);
       onDown(e.pointer, z.scan);
+      HapticFeedback.lightImpact(); // getar saat tombol tertekan
       notifyListeners();
     }
   }
